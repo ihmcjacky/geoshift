@@ -43,12 +43,12 @@ proxies:
     type: socks5
     server: 127.0.0.1
     port: 1080
-    udp: false # OpenSSH -D is TCP-only. Reject QUIC so the browser falls back to HTTP/2.
+    udp: false # OpenSSH -D is TCP-only. QUIC for proxied sites is REJECT'd below.
   - name: JP-TUNNEL
     type: socks5
     server: 127.0.0.1
     port: 1081
-    udp: false # OpenSSH -D is TCP-only. Reject QUIC so the browser falls back to HTTP/2.
+    udp: false # OpenSSH -D is TCP-only. QUIC for proxied sites is REJECT'd below.
   # NordVPN HTTPS proxy (port 89) - use for sites that block cloud/datacenter IPs (e.g. Abema).
   # NordVPN has no Japan SOCKS5 servers (only NL/SE/US/IE). Japan exits use *.proxy.nordvpn.com.
   # Pick a JP server: api.nordvpn.com/v1/servers/recommendations?filters[country_id]=108
@@ -133,6 +133,15 @@ rules:
   # creating a routing loop (banner exchange: Connection to UNKNOWN port -1).
   # This rule bypasses TUN/proxy entirely for ssh.exe so reconnections work.
   - PROCESS-NAME,ssh.exe,DIRECT
+  # udp: false makes Mihomo skip the proxy rules for UDP, so QUIC would fall
+  # through to MATCH,DIRECT and leave from the real HK IP. Reject it first.
+  # The browser then uses TCP, which these tunnels can carry.
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,us-ai-custom)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,us-ai)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,jp-strict-custom)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,jp-strict)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,jp-content-custom)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,jp-content)),REJECT
   - RULE-SET,us-ai-custom,US-PROXY
   - RULE-SET,us-ai,US-PROXY
   - RULE-SET,jp-strict-custom,JP-STRICT
