@@ -43,12 +43,12 @@ proxies:
     type: socks5
     server: 127.0.0.1
     port: 1080
-    udp: true
+    udp: false # OpenSSH -D is TCP-only. Reject QUIC so the browser falls back to HTTP/2.
   - name: JP-TUNNEL
     type: socks5
     server: 127.0.0.1
     port: 1081
-    udp: true  # SSH tunnels only carry TCP; QUIC attempts will fail with EOF and browser falls back to HTTP/2 TCP
+    udp: false # OpenSSH -D is TCP-only. Reject QUIC so the browser falls back to HTTP/2.
   # NordVPN HTTPS proxy (port 89) - use for sites that block cloud/datacenter IPs (e.g. Abema).
   # NordVPN has no Japan SOCKS5 servers (only NL/SE/US/IE). Japan exits use *.proxy.nordvpn.com.
   # Pick a JP server: api.nordvpn.com/v1/servers/recommendations?filters[country_id]=108
